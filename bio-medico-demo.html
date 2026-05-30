@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="./favicon-medico.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página Demonstrativa — Clínico Geral</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1b2a;
+    --bg-2: #142233;
+    --bg-3: #1a2d40;
+    --blue: #3a9fd8;
+    --blue-2: #56b8f0;
+    --blue-dim: rgba(58,159,216,0.1);
+    --blue-border: rgba(58,159,216,0.2);
+    --gold: #c9a84c;
+    --text: #e8f4fd;
+    --text-2: rgba(232,244,253,0.6);
+    --text-3: rgba(232,244,253,0.28);
+    --border: rgba(58,159,216,0.15);
+    --white: #142233;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0 1rem 4rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(58,159,216,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container { width: 100%; max-width: 430px; position: relative; z-index: 1; }
+
+  /* ── PERFIL ── */
+  .profile {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 3rem 0 1.5rem; text-align: center;
+  }
+  .logo-wrap { position: relative; margin-bottom: 1.25rem; }
+  .logo-circle {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: var(--bg-3);
+    border: 2px solid var(--blue-border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative; z-index: 1;
+    font-size: 3rem;
+  }
+  .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .logo-ring {
+    position: absolute; inset: -6px; border-radius: 50%;
+    animation: spin 8s linear infinite;
+  }
+  .logo-ring.aberto { background: conic-gradient(#22c55e 0deg, transparent 60deg, transparent 300deg, #22c55e 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), white calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), white calc(100% - 2px)); }
+  .logo-ring.fechado { background: conic-gradient(#ef4444 0deg, transparent 60deg, transparent 300deg, #ef4444 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), white calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), white calc(100% - 2px)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .profile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem; font-weight: 700;
+    letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 0.25rem;
+  }
+  .profile-title { font-size: 0.78rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.18em; font-weight: 500; margin-bottom: 0.3rem; }
+  .profile-crn { font-size: 0.7rem; color: var(--text-3); letter-spacing: 0.08em; margin-bottom: 0.9rem; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 1rem; border-radius: 100px;
+    font-size: 0.73rem; font-weight: 500; margin-bottom: 0.4rem;
+  }
+  .status-badge.aberto { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: #4ade80; }
+  .status-badge.fechado { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #f87171; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .aberto .status-dot { background: #22c55e; animation: pulse 2s infinite; }
+  .fechado .status-dot { background: #ef4444; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .status-horario { font-size: 0.7rem; color: var(--text-3); margin-bottom: 0.5rem; }
+
+  .profile-bio {
+    font-size: 0.88rem; color: var(--text-2);
+    line-height: 1.7; max-width: 320px;
+    font-weight: 300; font-style: italic;
+    border-left: 2px solid var(--blue);
+    padding-left: 0.75rem; text-align: left; margin-top: 0.5rem;
+  }
+
+  /* ── SEÇÃO LABEL ── */
+  .sec-label {
+    font-size: 0.63rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--blue); margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── BOTÕES ── */
+  .links { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; margin-top: 1.75rem; }
+  .link-btn {
+    display: flex; align-items: center; gap: 0.9rem;
+    padding: 1rem 1.25rem; border-radius: 16px;
+    text-decoration: none; transition: all 0.25s;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    position: relative; overflow: hidden;
+  }
+  .link-btn::before { content: ''; position: absolute; inset: 0; background: var(--blue-dim); opacity: 0; transition: opacity 0.25s; }
+  .link-btn:hover::before { opacity: 1; }
+  .link-btn:hover { transform: translateY(-2px); border-color: var(--blue-border); }
+  .link-btn.primary { background: var(--blue); border-color: var(--blue); }
+  .link-btn.primary .link-label { color: white; }
+  .link-btn.primary .link-sub { color: rgba(255,255,255,0.6); }
+  .link-btn.primary .link-icon { background: rgba(255,255,255,0.15); }
+  .link-btn.primary .link-arr { color: rgba(255,255,255,0.5); }
+  .link-btn.disabled-btn { opacity: 0.35; pointer-events: none; }
+  .link-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--blue-dim); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .link-text { flex: 1; }
+  .link-label { font-size: 0.88rem; font-weight: 500; display: block; color: var(--text); }
+  .link-sub { font-size: 0.71rem; color: var(--text-2); display: block; margin-top: 0.1rem; }
+  .link-arr { color: var(--text-3); font-size: 0.9rem; flex-shrink: 0; }
+
+  /* ── CONVÊNIOS ── */
+  .conv-section { width: 100%; margin-top: 1.75rem; }
+  .conv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .conv-card {
+    background: var(--bg-2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 0.85rem 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.8rem; color: var(--text-2);
+    transition: border-color 0.2s;
+  }
+  .conv-card:hover { border-color: var(--blue); }
+
+  /* ── CALCULADORA DE RISCO ── */
+  .risco-section { width: 100%; margin-top: 1.75rem; }
+  .risco-card {
+    background: var(--bg-2); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 1.75rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .risco-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--gold));
+  }
+  .risco-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+  .risco-sub { font-size: 0.78rem; color: var(--text-2); margin-bottom: 1.25rem; line-height: 1.5; }
+
+  .risco-group { margin-bottom: 1rem; }
+  .risco-label { display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); margin-bottom: 0.35rem; }
+  .risco-input, .risco-select {
+    width: 100%; padding: 0.75rem 1rem;
+    background: var(--bg-3); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .risco-input:focus, .risco-select:focus { border-color: var(--blue); }
+  .risco-input::placeholder { color: var(--text-3); }
+  .risco-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-color: var(--bg-3); }
+  .risco-select option { background: var(--bg-3); }
+  .risco-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  .btn-calcular-risco {
+    width: 100%; padding: 0.85rem;
+    background: var(--blue); color: white;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; margin-top: 0.5rem;
+  }
+  .btn-calcular-risco:hover { background: var(--blue-2); transform: translateY(-1px); }
+
+  .risco-resultado {
+    display: none; margin-top: 1.25rem;
+    border-radius: 14px; padding: 1.25rem;
+    border: 1.5px solid; animation: fadeIn 0.4s ease;
+  }
+  .risco-resultado.show { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .risco-score { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem; }
+  .risco-class { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .risco-desc { font-size: 0.8rem; line-height: 1.6; margin-bottom: 1rem; }
+  .risco-gatilho { font-size: 0.78rem; color: var(--text-2); line-height: 1.6; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .risco-gatilho a { color: var(--blue); font-weight: 500; text-decoration: none; }
+
+  .risco-resultado.baixo { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.3); }
+  .risco-resultado.baixo .risco-score { color: #4ade80; }
+  .risco-resultado.baixo .risco-class { color: #4ade80; }
+  .risco-resultado.baixo .risco-desc { color: var(--text-2); }
+
+  .risco-resultado.moderado { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3); }
+  .risco-resultado.moderado .risco-score { color: #fbbf24; }
+  .risco-resultado.moderado .risco-class { color: #fbbf24; }
+  .risco-resultado.moderado .risco-desc { color: var(--text-2); }
+
+  .risco-resultado.alto { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+  .risco-resultado.alto .risco-score { color: #f87171; }
+  .risco-resultado.alto .risco-class { color: #f87171; }
+  .risco-resultado.alto .risco-desc { color: var(--text-2); }
+
+  /* ── ANAMNESE ── */
+  .anamnese-section { width: 100%; margin-top: 1.75rem; }
+  .anamnese-card {
+    background: var(--bg-2); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 1.75rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .wiz-progress-bar { position: absolute; top: 0; left: 0; height: 3px; background: var(--blue); transition: width 0.4s ease; border-radius: 0 4px 4px 0; }
+  .wiz-counter { font-size: 0.68rem; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 1.25rem; }
+  .wiz-step { display: none; animation: wizIn 0.4s ease; }
+  .wiz-step.active { display: block; }
+  @keyframes wizIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  .wiz-question { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; line-height: 1.3; }
+  .wiz-hint { font-size: 0.75rem; color: var(--text-3); margin-bottom: 1.25rem; }
+  .wiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .wiz-option { padding: 0.85rem 1.1rem; background: var(--bg-3); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; font-size: 0.88rem; color: var(--text); transition: all 0.2s; text-align: left; font-family: 'DM Sans', sans-serif; }
+  .wiz-option:hover { border-color: var(--blue); background: var(--blue-dim); }
+  .wiz-option.selected { border-color: var(--blue); background: var(--blue-dim); color: var(--blue); font-weight: 500; }
+  .wiz-input { width: 100%; padding: 0.85rem 1rem; background: var(--bg-3); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+  .wiz-input:focus { border-color: var(--blue); }
+  .wiz-input::placeholder { color: var(--text-3); }
+  .wiz-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+  .btn-wiz-next { flex: 1; padding: 0.9rem; background: var(--blue); color: white; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-wiz-next:hover { background: var(--blue-2); transform: translateY(-1px); }
+  .btn-wiz-back { padding: 0.9rem 1.1rem; background: transparent; color: var(--text-2); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; transition: all 0.2s; }
+  .wiz-finish { display: none; text-align: center; padding: 1rem 0; }
+  .wiz-finish.show { display: block; animation: wizIn 0.4s ease; }
+  .wiz-finish-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .wiz-finish-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--blue); margin-bottom: 0.5rem; }
+  .wiz-finish-text { font-size: 0.82rem; color: var(--text-2); line-height: 1.6; margin-bottom: 1.25rem; }
+  .btn-wiz-send { width: 100%; padding: 1rem; background: var(--blue); color: white; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-wiz-send:hover { background: var(--blue-2); transform: translateY(-1px); }
+
+  /* ── HORÁRIOS ── */
+  .hours-section { width: 100%; margin-top: 1.75rem; }
+  .hours-card { background: var(--bg-2); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .hours-row { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 1.25rem; border-bottom: 1px solid var(--border); font-size: 0.81rem; }
+  .hours-row:last-child { border-bottom: none; }
+  .hours-day { color: var(--text-2); }
+  .hours-time { font-weight: 500; color: var(--text); }
+  .hours-time.fechado-txt { color: #f87171; font-weight: 400; }
+  .hours-row.hoje { background: var(--blue-dim); }
+  .hours-row.hoje .hours-day { color: var(--blue); font-weight: 600; }
+
+  /* ── SOCIAL ── */
+  .social-icons { width: 100%; margin-top: 1.75rem; display: flex; justify-content: center; gap: 1.25rem; }
+  .social-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; text-decoration: none; }
+  .social-icon:hover { transform: translateY(-3px); }
+
+  /* ── MAPA ── */
+  .map-section { width: 100%; margin-top: 1.75rem; }
+  .map-card { background: var(--bg-2); border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .map-info { padding: 1rem 1.25rem; display: flex; align-items: center; gap: 0.85rem; }
+  .map-icon { width: 38px; height: 38px; background: var(--blue-dim); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .map-name { font-size: 0.88rem; font-weight: 500; color: var(--text); }
+  .map-addr { font-size: 0.74rem; color: var(--text-2); margin-top: 0.1rem; }
+  .map-embed { width: 100%; height: 170px; border: none; display: block; filter: invert(0.85) hue-rotate(180deg) saturate(0.6) opacity(0.8); }
+  .btn-rota { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.85rem; background: var(--bg-3); color: var(--blue); border: none; border-top: 1px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: background 0.2s; text-decoration: none; }
+  .btn-rota:hover { background: var(--blue-dim); }
+
+  /* ── COMPARTILHAR ── */
+  .share-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; background: var(--blue); color: white; border: none; border-radius: 100px; padding: 1rem 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; }
+  .share-btn:hover { background: var(--blue-2); transform: translateY(-1px); }
+
+  /* ── RODAPÉ ── */
+  .footer-bio { margin-top: 3rem; text-align: center; }
+  .footer-bio p { font-size: 0.7rem; color: var(--text-3); }
+  .footer-bio a { color: var(--blue); text-decoration: none; font-weight: 500; }
+
+  /* ── SLIDE IN ── */
+  .slide-in { opacity: 0; transform: translateX(-28px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .slide-in.right { transform: translateX(28px); }
+  .slide-in.visible { opacity: 1; transform: translateX(0); }
+  .slide-delay-1 { transition-delay: 0.08s; }
+  .slide-delay-2 { transition-delay: 0.16s; }
+  .slide-delay-3 { transition-delay: 0.24s; }
+  .slide-delay-4 { transition-delay: 0.32s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- PERFIL -->
+  <div class="profile">
+    <div class="logo-wrap">
+      <div class="logo-circle">🩺</div>
+      <div class="logo-ring aberto" id="logoRing"></div>
+    </div>
+    <h1 class="profile-name">Página Demonstrativa</h1>
+    <p class="profile-title">Médico — Clínico Geral</p>
+    <p class="profile-crn">CRM 00000000</p>
+    <div class="status-badge aberto" id="statusBadge">
+      <span class="status-dot"></span>
+      <span id="statusText">Disponível para consultas</span>
+    </div>
+    <p class="status-horario" id="statusHorario">Atendendo até às 18h</p>
+    <div id="lockIcons" style="display:flex; justify-content:center; gap:0.5rem; margin-top:0.5rem; font-size:1.1rem;">
+      🌐 <span id="lockIcon">🔓</span>
+    </div>
+    <p class="profile-bio">
+      "Medicina baseada em evidências, atendimento humanizado e dedicação total à saúde e bem-estar dos meus pacientes."
+    </p>
+  </div>
+
+  <!-- CONSULTAS -->
+  <div class="links">
+    <div class="sec-label">Agendar Consulta</div>
+
+    <a id="btn1" href="https://wa.me/5524999329190?text=Olá!%20Gostaria%20de%20agendar%20uma%20consulta%20de%20rotina.%20Como%20funciona%3F" target="_blank" class="link-btn primary slide-in">
+      <div class="link-icon">📋</div>
+      <div class="link-text">
+        <span class="link-label">Consulta de Rotina</span>
+        <span class="link-sub">Check-up e avaliação geral de saúde</span>
+      </div>
+      <span class="link-arr">→</span>
+    </a>
+
+    <a id="btn2" href="https://wa.me/5524999329190?text=Olá!%20Gostaria%20de%20agendar%20uma%20consulta%20de%20retorno.%20Como%20funciona%3F" target="_blank" class="link-btn slide-in slide-delay-1 right">
+      <div class="link-icon">🔄</div>
+      <div class="link-text">
+        <span class="link-label">Consulta de Retorno</span>
+        <span class="link-sub">Acompanhamento e revisão de tratamento</span>
+      </div>
+      <span class="link-arr">→</span>
+    </a>
+
+    <a id="btn3" href="https://wa.me/5524999329190?text=Olá!%20Gostaria%20de%20informações%20sobre%20teleconsulta%20médica.%20Como%20funciona%3F" target="_blank" class="link-btn slide-in slide-delay-2">
+      <div class="link-icon">💻</div>
+      <div class="link-text">
+        <span class="link-label">Teleconsulta</span>
+        <span class="link-sub">Atendimento online pelo celular</span>
+      </div>
+      <span class="link-arr">→</span>
+    </a>
+
+    <a id="btn4" href="https://wa.me/5524999329190?text=Olá!%20Preciso%20de%20atendimento%20com%20urgência.%20Vocês%20têm%20disponibilidade%3F" target="_blank" class="link-btn slide-in slide-delay-3 right">
+      <div class="link-icon">🚨</div>
+      <div class="link-text">
+        <span class="link-label">Urgência</span>
+        <span class="link-sub">Atendimento prioritário</span>
+      </div>
+      <span class="link-arr">→</span>
+    </a>
+  </div>
+
+  <!-- CONVÊNIOS -->
+  <div class="conv-section slide-in">
+    <div class="sec-label" style="margin-top:1.75rem;">Convênios Aceitos</div>
+    <div class="conv-grid">
+      <div class="conv-card">🏥 <span>Convênio A</span></div>
+      <div class="conv-card">🏥 <span>Convênio B</span></div>
+      <div class="conv-card">🏥 <span>Convênio C</span></div>
+      <div class="conv-card">🏥 <span>Particular</span></div>
+    </div>
+  </div>
+
+  <!-- CALCULADORA DE RISCO -->
+  <div class="risco-section slide-in right" id="riscoSection">
+    <div class="sec-label" style="margin-top:1.75rem;">❤️ Calculadora de Risco de Saúde</div>
+    <div class="risco-card">
+      <h3 class="risco-title">Avalie seu risco cardiovascular</h3>
+      <p class="risco-sub">Preencha os dados abaixo para uma estimativa rápida do seu risco de saúde.</p>
+
+      <div class="risco-row">
+        <div class="risco-group">
+          <label class="risco-label">Idade</label>
+          <input type="number" class="risco-input" id="r-idade" placeholder="Ex: 45" min="18" max="100">
+        </div>
+        <div class="risco-group">
+          <label class="risco-label">Sexo</label>
+          <select class="risco-select" id="r-sexo">
+            <option value="" disabled selected>Selecione</option>
+            <option value="m">Masculino</option>
+            <option value="f">Feminino</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="risco-group">
+        <label class="risco-label">Como está sua pressão arterial?</label>
+        <select class="risco-select" id="r-pressao">
+          <option value="" disabled selected>Selecione</option>
+          <option value="0">Normal — nunca tive problema</option>
+          <option value="1">Levemente elevada às vezes</option>
+          <option value="2">Elevada — tomo medicamento</option>
+          <option value="3">Não sei / nunca medi</option>
+        </select>
+      </div>
+
+      <div class="risco-group">
+        <label class="risco-label">Tem histórico de açúcar alto?</label>
+        <select class="risco-select" id="r-glicemia">
+          <option value="" disabled selected>Selecione</option>
+          <option value="0">Não, nunca tive problema</option>
+          <option value="1">Pré-diabetes ou açúcar limítrofe</option>
+          <option value="2">Sim, tenho diabetes</option>
+          <option value="3">Nunca fiz exame</option>
+        </select>
+      </div>
+
+      <div class="risco-group">
+        <label class="risco-label">Fuma ou fumou?</label>
+        <select class="risco-select" id="r-tabagismo">
+          <option value="" disabled selected>Selecione</option>
+          <option value="0">Nunca fumei</option>
+          <option value="1">Ex-fumante</option>
+          <option value="2">Fumo atualmente</option>
+        </select>
+      </div>
+
+      <div class="risco-group">
+        <label class="risco-label">Histórico familiar de doenças cardíacas?</label>
+        <select class="risco-select" id="r-historico">
+          <option value="" disabled selected>Selecione</option>
+          <option value="0">Não</option>
+          <option value="1">Sim</option>
+        </select>
+      </div>
+
+      <div class="risco-group">
+        <label class="risco-label">Pratica atividade física?</label>
+        <select class="risco-select" id="r-atividade">
+          <option value="" disabled selected>Selecione</option>
+          <option value="0">Sim, regularmente</option>
+          <option value="1">Raramente</option>
+          <option value="2">Não pratico</option>
+        </select>
+      </div>
+
+      <button class="btn-calcular-risco" id="btnCalcularRisco" onclick="calcularRisco()">❤️ Calcular meu risco</button>
+
+      <div class="risco-resultado" id="riscoResultado">
+        <div class="risco-score" id="riscoScore"></div>
+        <div class="risco-class" id="riscoClass"></div>
+        <div class="risco-desc" id="riscoDesc"></div>
+        <div class="risco-gatilho">
+          ⚠️ Esta calculadora é apenas uma estimativa educativa e <strong>não substitui uma consulta médica</strong>.
+          Para uma avaliação completa e personalizada:
+          <a id="btnRiscoAgendar" href="https://wa.me/5524999329190?text=Olá!%20Fiz%20a%20calculadora%20de%20risco%20e%20gostaria%20de%20agendar%20uma%20consulta%20para%20avaliação%20completa." target="_blank">
+            Agende sua consulta agora →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANAMNESE -->
+  <div class="anamnese-section slide-in" id="anamneseSection">
+    <div class="sec-label" style="margin-top:1.75rem;">📋 Pré-consulta</div>
+    <div class="anamnese-card">
+      <div class="wiz-progress-bar" id="wizProgress"></div>
+      <div class="wiz-counter" id="wizCounter">Pergunta 1 de 7</div>
+
+      <div class="wiz-step active" id="step-1">
+        <div class="wiz-question">Qual é o seu nome? 👋</div>
+        <div class="wiz-hint">Assim o médico já te conhece antes da consulta.</div>
+        <input type="text" class="wiz-input" id="an-nome" placeholder="Digite seu nome...">
+      </div>
+
+      <div class="wiz-step" id="step-2">
+        <div class="wiz-question">Qual é o motivo da sua consulta? 🩺</div>
+        <div class="wiz-hint">Escolha a opção que mais se encaixa.</div>
+        <div class="wiz-options">
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-motivo')">🔍 Check-up de rotina</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-motivo')">😷 Estou com sintomas</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-motivo')">🔄 Retorno / acompanhamento</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-motivo')">📄 Renovação de receita</button>
+        </div>
+        <input type="hidden" id="an-motivo">
+      </div>
+
+      <div class="wiz-step" id="step-3">
+        <div class="wiz-question">Tem alguma doença diagnosticada? 🏥</div>
+        <div class="wiz-hint">Informação importante para o atendimento.</div>
+        <div class="wiz-options">
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-doenca')">✅ Nenhuma</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-doenca')">💉 Diabetes</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-doenca')">❤️ Hipertensão</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-doenca')">🫀 Doença cardíaca</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-doenca')">📋 Outra</button>
+        </div>
+        <input type="hidden" id="an-doenca">
+      </div>
+
+      <div class="wiz-step" id="step-4">
+        <div class="wiz-question">Usa algum medicamento? 💊</div>
+        <div class="wiz-hint">Liste os principais ou escreva "Não".</div>
+        <input type="text" class="wiz-input" id="an-medicamento" placeholder="Ex: losartana, metformina... ou Não">
+      </div>
+
+      <div class="wiz-step" id="step-5">
+        <div class="wiz-question">Tem alergia a algum medicamento? ⚠️</div>
+        <div class="wiz-hint">Fundamental para sua segurança.</div>
+        <div class="wiz-options">
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-alergia')">✅ Não tenho alergias</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-alergia')">⚠️ Sim, tenho alergia</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-alergia')">❓ Não sei informar</button>
+        </div>
+        <input type="hidden" id="an-alergia">
+      </div>
+
+      <div class="wiz-step" id="step-6">
+        <div class="wiz-question">Pratica atividade física? 🏃</div>
+        <div class="wiz-hint">Hábitos de vida são importantes para o diagnóstico.</div>
+        <div class="wiz-options">
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-atividade')">🔥 Sim, regularmente</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-atividade')">🚶 Às vezes</button>
+          <button class="wiz-option" onclick="selecionarOpcao(this,'an-atividade')">😴 Não pratico</button>
+        </div>
+        <input type="hidden" id="an-atividade">
+      </div>
+
+      <div class="wiz-step" id="step-7">
+        <div class="wiz-question">Seu WhatsApp para contato? 📱</div>
+        <div class="wiz-hint">Para confirmação do agendamento.</div>
+        <input type="tel" class="wiz-input" id="an-tel" placeholder="(XX) XXXXX-XXXX">
+      </div>
+
+      <div class="wiz-finish" id="wizFinish">
+        <div class="wiz-finish-icon">✅</div>
+        <div class="wiz-finish-title">Pré-consulta concluída!</div>
+        <p class="wiz-finish-text">Suas informações serão enviadas para o médico pelo WhatsApp. Ele já saberá tudo sobre você antes da consulta!</p>
+        <button class="btn-wiz-send" onclick="enviarAnamnese()">📲 Enviar para o médico</button>
+      </div>
+
+      <div class="wiz-actions" id="wizActions">
+        <button class="btn-wiz-back" id="btnBack" onclick="wizBack()" style="display:none">← Voltar</button>
+        <button class="btn-wiz-next" id="btnNext" onclick="wizNext()">Próxima →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORÁRIOS -->
+  <div class="hours-section slide-in right">
+    <div class="sec-label" style="margin-top:1.75rem;">Horários</div>
+    <div class="hours-card">
+      <div class="hours-row" id="row-seg"><span class="hours-day">Segunda a Sexta</span><span class="hours-time">08:00 – 18:00</span></div>
+      <div class="hours-row" id="row-sab"><span class="hours-day">Sábado</span><span class="hours-time">08:00 – 12:00</span></div>
+      <div class="hours-row" id="row-dom"><span class="hours-day">Domingo</span><span class="hours-time fechado-txt">Fechado</span></div>
+    </div>
+  </div>
+
+  <!-- SOCIAL -->
+  <div class="social-icons slide-in">
+    <a href="https://www.instagram.com/amendesweb/" target="_blank" class="social-icon" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    </a>
+    <a id="btnWaIcon" href="https://wa.me/5524999329190" target="_blank" class="social-icon" style="background:#25d366;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+  </div>
+
+  <!-- MAPA -->
+  <div class="map-section slide-in right">
+    <div class="sec-label" style="margin-top:1.75rem;">Localização</div>
+    <div class="map-card">
+      <div class="map-info">
+        <div class="map-icon">📍</div>
+        <div>
+          <div class="map-name">Página Demonstrativa</div>
+          <div class="map-addr">Parque Mambucaba — Angra dos Reis/RJ</div>
+        </div>
+      </div>
+      <iframe class="map-embed"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14689.76362593888!2d-44.54198563505867!3d-23.007578066063143!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9daf5a7741ecf9%3A0xc4b07908b81643ad!2sParque%20Mambucaba%2C%20Angra%20dos%20Reis%20-%20RJ!5e0!3m2!1spt-BR!2sbr!4v1780059132213!5m2!1spt-BR!2sbr"
+        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=-23.007578,-44.541985" target="_blank" class="btn-rota">
+        🗺️ Como chegar — Abrir no Google Maps
+      </a>
+    </div>
+  </div>
+
+  <!-- COMPARTILHAR -->
+  <div class="slide-in" style="width:100%; margin-top:1.75rem; text-align:center;">
+    <button onclick="compartilharPagina()" class="share-btn">🔗 Compartilhe essa página</button>
+  </div>
+
+  <!-- RODAPÉ -->
+  <div class="footer-bio slide-in">
+    <p>Página criada por <a href="https://amendesweb.com.br" target="_blank">Adriano Mendes</a> · Desenvolvedor Web</p>
+    <p style="margin-top:0.3rem;">Quer uma página assim? <a href="https://wa.me/5524999329190">Fale comigo →</a></p>
+  </div>
+
+</div>
+<script>
+  // ── MODO DEMONSTRATIVO ────────────────────────────────────
+  function estaAberto() { return { aberto: true, fecha: 18 }; }
+
+  const HORARIOS = {1:{abre:8,fecha:18},2:{abre:8,fecha:18},3:{abre:8,fecha:18},4:{abre:8,fecha:18},5:{abre:8,fecha:18},6:{abre:8,fecha:12},0:null};
+
+  function proximaAbertura(d) {
+    const dias = ['Domingo','Segunda','Terca','Quarta','Quinta','Sexta','Sabado'];
+    for (let i=1;i<=7;i++){const p=(d+i)%7;if(HORARIOS[p])return dias[p];}
+    return 'Segunda';
+  }
+
+  function destacarHoje() {
+    const dia = new Date().getDay();
+    const mapa = {1:'seg',2:'seg',3:'seg',4:'seg',5:'seg',6:'sab',0:'dom'};
+    const el = document.getElementById('row-'+mapa[dia]);
+    if (el) el.classList.add('hoje');
+  }
+
+  function atualizarStatus() {
+    const badge = document.getElementById('statusBadge');
+    const texto = document.getElementById('statusText');
+    const horario = document.getElementById('statusHorario');
+    const anel = document.getElementById('logoRing');
+    const btns = ['btn1','btn2','btn3','btn4'].map(id => document.getElementById(id));
+    const status = estaAberto();
+
+    if (status.aberto) {
+      badge.className = 'status-badge aberto';
+      texto.textContent = 'Disponível para consultas';
+      horario.textContent = 'Atendendo até às '+status.fecha+'h';
+      document.getElementById('lockIcon').textContent = '🔓';
+      anel.classList.add('aberto'); anel.classList.remove('fechado');
+      btns.forEach(b => { if(b) b.classList.remove('disabled-btn'); });
+      ['riscoSection','anamneseSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el){el.style.opacity='1';el.style.pointerEvents='auto';}
+      });
+      const waIcon = document.getElementById('btnWaIcon');
+      if(waIcon){waIcon.style.opacity='1';waIcon.style.pointerEvents='auto';}
+    } else {
+      badge.className = 'status-badge fechado';
+      texto.textContent = 'Fora do horário de atendimento';
+      document.getElementById('lockIcon').textContent = '🔒';
+      anel.classList.add('fechado'); anel.classList.remove('aberto');
+      btns.forEach(b => { if(b) b.classList.add('disabled-btn'); });
+      ['riscoSection','anamneseSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el){el.style.opacity='0.4';el.style.pointerEvents='none';}
+      });
+      const waIcon = document.getElementById('btnWaIcon');
+      if(waIcon){waIcon.style.opacity='0.4';waIcon.style.pointerEvents='none';}
+    }
+  }
+
+  // ── CALCULADORA DE RISCO ──────────────────────────────────
+  function calcularRisco() {
+    const idade = parseInt(document.getElementById('r-idade').value);
+    const sexo = document.getElementById('r-sexo').value;
+    const pressao = parseInt(document.getElementById('r-pressao').value) || 0;
+    const glicemia = parseInt(document.getElementById('r-glicemia').value) || 0;
+    const tabagismo = parseInt(document.getElementById('r-tabagismo').value);
+    const historico = parseInt(document.getElementById('r-historico').value);
+    const atividade = parseInt(document.getElementById('r-atividade').value);
+
+    if (!idade || !sexo || isNaN(tabagismo) || isNaN(historico) || isNaN(atividade)) {
+      alert('Por favor, preencha todos os campos!'); return;
+    }
+
+    let pontos = 0;
+    if (idade >= 60) pontos += 3;
+    else if (idade >= 45) pontos += 2;
+    else if (idade >= 35) pontos += 1;
+    if (sexo === 'm') pontos += 1;
+    pontos += pressao;
+    pontos += glicemia;
+    pontos += tabagismo;
+    pontos += historico;
+    pontos += atividade;
+
+    const resultado = document.getElementById('riscoResultado');
+    resultado.className = 'risco-resultado show';
+
+    if (pontos <= 3) {
+      resultado.classList.add('baixo');
+      document.getElementById('riscoScore').textContent = 'BAIXO';
+      document.getElementById('riscoClass').textContent = '✅ Risco Baixo';
+      document.getElementById('riscoDesc').textContent = 'Seus indicadores estão dentro dos parâmetros normais. Continue com os hábitos saudáveis e mantenha as consultas de rotina em dia.';
+    } else if (pontos <= 7) {
+      resultado.classList.add('moderado');
+      document.getElementById('riscoScore').textContent = 'MODERADO';
+      document.getElementById('riscoClass').textContent = '⚠️ Risco Moderado';
+      document.getElementById('riscoDesc').textContent = 'Alguns fatores merecem atenção. Recomendamos uma consulta para avaliação completa e orientações personalizadas.';
+    } else {
+      resultado.classList.add('alto');
+      document.getElementById('riscoScore').textContent = 'ALTO';
+      document.getElementById('riscoClass').textContent = '🚨 Risco Alto';
+      document.getElementById('riscoDesc').textContent = 'Identificamos fatores de risco importantes. É fundamental agendar uma consulta o quanto antes para avaliação e acompanhamento médico.';
+    }
+
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ── WIZARD ANAMNESE ───────────────────────────────────────
+  let wizStep = 1;
+  const wizTotal = 7;
+
+  function wizUpdateUI() {
+    document.getElementById('wizCounter').textContent = 'Pergunta ' + wizStep + ' de ' + wizTotal;
+    document.getElementById('wizProgress').style.width = ((wizStep / wizTotal) * 100) + '%';
+    const btnBack = document.getElementById('btnBack');
+    if (btnBack) btnBack.style.display = wizStep > 1 ? 'block' : 'none';
+    document.getElementById('btnNext').textContent = wizStep === wizTotal ? 'Finalizar ✓' : 'Próxima →';
+  }
+
+  function selecionarOpcao(btn, hiddenId) {
+    const parent = btn.closest('.wiz-step');
+    parent.querySelectorAll('.wiz-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById(hiddenId).value = btn.textContent.trim();
+  }
+
+  function wizNext() {
+    if (wizStep === 1 && !document.getElementById('an-nome').value.trim()) {
+      alert('Por favor, informe seu nome!'); return;
+    }
+    if (wizStep === wizTotal) {
+      document.getElementById('step-'+wizStep).classList.remove('active');
+      document.getElementById('wizActions').style.display = 'none';
+      document.getElementById('wizCounter').style.display = 'none';
+      document.getElementById('wizProgress').style.width = '100%';
+      document.getElementById('wizFinish').classList.add('show');
+      return;
+    }
+    document.getElementById('step-'+wizStep).classList.remove('active');
+    wizStep++;
+    document.getElementById('step-'+wizStep).classList.add('active');
+    wizUpdateUI();
+  }
+
+  function wizBack() {
+    document.getElementById('step-'+wizStep).classList.remove('active');
+    wizStep--;
+    document.getElementById('step-'+wizStep).classList.add('active');
+    wizUpdateUI();
+  }
+
+  function enviarAnamnese() {
+    const nome = document.getElementById('an-nome').value.trim();
+    const motivo = document.getElementById('an-motivo').value || 'Não informado';
+    const doenca = document.getElementById('an-doenca').value || 'Não informado';
+    const medicamento = document.getElementById('an-medicamento').value.trim() || 'Nenhum';
+    const alergia = document.getElementById('an-alergia').value || 'Não informado';
+    const atividade = document.getElementById('an-atividade').value || 'Não informado';
+    const tel = document.getElementById('an-tel').value.trim() || 'Não informado';
+
+    const msg = encodeURIComponent(
+      `📋 *Pré-consulta Médica*\n\n` +
+      `👤 *Nome:* ${nome}\n` +
+      `📱 *WhatsApp:* ${tel}\n\n` +
+      `🩺 *Motivo da consulta:* ${motivo}\n` +
+      `🏥 *Doença diagnosticada:* ${doenca}\n` +
+      `💊 *Medicamentos:* ${medicamento}\n` +
+      `⚠️ *Alergias:* ${alergia}\n` +
+      `🏃 *Atividade física:* ${atividade}\n\n` +
+      `_Enviado pelo site do médico_`
+    );
+    window.open(`https://wa.me/5524999329190?text=${msg}`, '_blank');
+  }
+
+  // ── COMPARTILHAR ──────────────────────────────────────────
+  function compartilharPagina() {
+    if (navigator.share) {
+      navigator.share({ title: 'Página Demonstrativa — Clínico Geral', url: window.location.href });
+    } else {
+      navigator.clipboard.writeText(window.location.href).then(() => alert('Link copiado!'));
+    }
+  }
+
+  // ── SLIDE IN ──────────────────────────────────────────────
+  const slideEls = document.querySelectorAll('.slide-in');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  slideEls.forEach(el => observer.observe(el));
+
+  // ── INIT ─────────────────────────────────────────────────
+  atualizarStatus();
+  destacarHoje();
+  document.addEventListener('DOMContentLoaded', function() { wizUpdateUI(); });
+  setInterval(atualizarStatus, 60000);
+</script>
+</body>
+</html>
